@@ -1,38 +1,37 @@
 # Nivra Packages
 
-Static package repository for Nivra OS. No dedicated public server is required.
+Static native Nivra OS package repository. Publish the exact catalog and
+declared files together, with LF line endings.
 
-- `index.txt`: machine-readable manifest (NIVRA-PKG-1).
-- `index.sha256`: checksum of the exact manifest bytes.
-- `pkghello-1.0.elf`: independently installable demonstration package.
+- index.txt: NIVRA-PKG-2 manifest (name, version, ELF size/hash, manual size/hash).
+- index.sha256: checksum of the exact manifest bytes.
+- pkghello-1.0.elf: native i386 demonstration executable.
+- pkghello-1.0.1: its plain-text section 1 manual.
 
-Each manifest record contains name, version, byte size, and SHA-256 digest.
-Payloads are native Nivra i386 ELF executables, not Linux binaries. Preserve
-LF line endings; changing manifest bytes changes the trusted digest.
+## Install
 
-## Using the repository
+In Nivra, run:
 
-Publish these files to the root of a public GitHub repository. In the Nivra
-OS project, run `make package-relay` on the host (same WSL environment as QEMU).
-In Nivra run `pkg` or `pkg source`, enter your GitHub repository URL, the
-trusted digest from index.sha256, and the relay URL (Enter accepts the QEMU
-host default). The default branch is main; use a URL ending in /tree/BRANCH
-to select a different simple branch or commit.
+    sudo pkg source https://github.com/Bartus131313/Nivra-Packages
+    pkg list --available
+    sudo pkg install pkghello
+    pkghello
+    man pkghello
+    pkg list
 
-Then run `pkg search`, `pkg install pkghello` and `pkghello`.
+Verified HTTPS automatically calculates and pins the catalog digest.
+Use sudo pkg update auto to explicitly accept a new HTTPS catalog.
+Plain HTTP mirrors still require an independently trusted SHA-256.
+Packages are native Nivra ELF32/i386 executables, not Linux binaries.
 
-To change the repository use `pkg source URL SHA256`. For an updated manifest,
-use `pkg update NEW_SHA256`. Obtain digests through a trusted channel.
-The host relay uses HTTPS; Nivra currently uses HTTP to the local relay and
-independently verifies the manifest and package hashes.
+## Add a package
 
-## Adding packages
+From the OS project, provide both the executable and a manual:
 
-Build a native executable with the Nivra SDK, then from the OS project run:
+    python3 scripts/package_repo.py build --output ../Nivra-Packages --merge --package NAME VERSION PATH_TO_ELF --manual NAME PATH_TO_MANUAL
 
-    python3 scripts/package_repo.py build --output ../Nivra-Packages --merge \
-        --package NAME VERSION PATH_TO_ELF
-
-This updates the manifest and retains existing entries. Publish the changed
-manifest, digest and package files together. No remote is configured here;
-the repository owner chooses where to publish it.
+Start the manual directly with NAME; the viewer generates the title and colors.
+The manual must be ASCII, at most 1023 bytes, with NAME (four-space
+indented NAME - summary), SYNOPSIS, DESCRIPTION and SEE ALSO sections.
+Both hashes are verified before installation. The manual is installed
+in /var/pkg/man/man1/NAME.1. Legacy v1 catalogs remain readable.
