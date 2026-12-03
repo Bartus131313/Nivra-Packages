@@ -1,0 +1,4 @@
+* text=auto
+index.txt text eol=lf
+index.sha256 text eol=lf
+*.elf binary
