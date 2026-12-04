@@ -1,37 +1,63 @@
 # Nivra Packages
 
-Static native Nivra OS package repository. Publish the exact catalog and
-declared files together, with LF line endings.
+Native ELF32/i386 utilities for Nivra OS 0.3.6 and later, with verified
+manuals and shared command help. These are native Nivra executables, not
+Linux binaries.
 
-- index.txt: NIVRA-PKG-2 manifest (name, version, ELF size/hash, manual size/hash).
-- index.sha256: checksum of the exact manifest bytes.
-- pkghello-1.0.elf: native i386 demonstration executable.
-- pkghello-1.0.1: its plain-text section 1 manual.
+| Package | Version | Purpose |
+| --- | --- | --- |
+| nl | 1.0 | Number every input line |
+| rev | 1.0 | Reverse lines by UTF-8 scalar |
+| cut | 1.0 | Extract one delimited field |
+| crc32sum | 1.0 | Calculate IEEE CRC-32 (not cryptographic) |
 
 ## Install
 
-In Nivra, run:
+Inside Nivra, after the catalog has been published to GitHub:
 
-    sudo pkg source https://github.com/Bartus131313/Nivra-Packages
+    sudo pkg source https://raw.githubusercontent.com/Bartus131313/Nivra-Packages/main/index.txt
+    sudo pkg update auto
     pkg list --available
-    sudo pkg install pkghello
-    pkghello
-    man pkghello
-    pkg list
+    sudo pkg install nl
+    sudo pkg install rev
+    sudo pkg install cut
+    sudo pkg install crc32sum
 
-Verified HTTPS automatically calculates and pins the catalog digest.
-Use sudo pkg update auto to explicitly accept a new HTTPS catalog.
-Plain HTTP mirrors still require an independently trusted SHA-256.
-Packages are native Nivra ELF32/i386 executables, not Linux binaries.
+## Examples
 
-## Add a package
+    echo hello | nl
+    echo hello | rev
+    echo a:b:c | cut -d : -f 2
+    printf 123456789 | crc32sum
+    man cut
+    cut --help
 
-From the OS project, provide both the executable and a manual:
+The CRC example returns cbf43926. The original demonstration package
+pkghello is retired from this catalog; existing installations are not
+automatically removed.
 
-    python3 scripts/package_repo.py build --output ../Nivra-Packages --merge --package NAME VERSION PATH_TO_ELF --manual NAME PATH_TO_MANUAL
+## Build from source
 
-Start the manual directly with NAME; the viewer generates the title and colors.
-The manual must be ASCII, at most 1023 bytes, with NAME (four-space
-indented NAME - summary), SYNOPSIS, DESCRIPTION and SEE ALSO sections.
-Both hashes are verified before installation. The manual is installed
-in /var/pkg/man/man1/NAME.1. Legacy v1 catalogs remain readable.
+The src/ directory contains each native C program, shared stream helper,
+and section 1 manual. With the Nivra OS source checkout beside this
+repository, run from the OS checkout (WSL/Linux):
+
+    make TOOLCHAIN=system package-extras
+
+This compiles against the OS runtime and writes the four-package catalog
+and payloads into this repository. For a separate staging directory,
+supply PACKAGE_REPO=PATH. The target rebuilds this catalog, rather than
+merging unknown packages. Do not mix Linux ELFs with native Nivra ELFs.
+
+## Verification
+
+index.txt is the NIVRA-PKG-2 manifest containing ELF and manual sizes
+and SHA-256 hashes. index.sha256 pins the exact catalog bytes. The OS
+validates each artifact before installing it. Direct verified HTTPS
+can calculate a new catalog pin; HTTP requires an independently trusted
+digest. SHA-256 pins are not package signatures.
+
+Every package supports --help on Nivra 0.3.6 and later. Manuals are ASCII
+and are installed under /var/pkg/man/man1/. Build and test using the
+matching Nivra runtime; the OS test_help_packages.py suite installs,
+exercises and removes each package on disposable storage.

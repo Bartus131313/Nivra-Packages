@@ -1,0 +1,15 @@
+NAME
+    nl - number input lines
+
+SYNOPSIS
+    nl [FILE|-]
+
+DESCRIPTION
+    Numbers every line, including blank lines, from 1. Reads stdin when
+    FILE is omitted or -. Supports lines up to 64 KiB.
+
+EXAMPLES
+    echo hello | nl
+
+SEE ALSO
+    cat(1), wc(1)

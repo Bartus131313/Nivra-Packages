@@ -1,0 +1,16 @@
+NAME
+    crc32sum - compute an IEEE CRC-32 checksum
+
+SYNOPSIS
+    crc32sum [FILE|-]
+
+DESCRIPTION
+    Prints eight lowercase hexadecimal digits for the entire input stream.
+    Reads stdin if FILE is omitted or -. Detects accidental corruption;
+    not a cryptographic integrity or authentication mechanism.
+
+EXAMPLES
+    crc32sum /etc/hostname
+
+SEE ALSO
+    sha256sum(1)

@@ -1,0 +1,15 @@
+NAME
+    rev - reverse text lines
+
+SYNOPSIS
+    rev [FILE|-]
+
+DESCRIPTION
+    Reverses each line by UTF-8 scalar, not grapheme clusters. Reads stdin
+    when FILE is omitted or -. Supports lines up to 64 KiB.
+
+EXAMPLES
+    echo hello | rev
+
+SEE ALSO
+    cat(1), sort(1)

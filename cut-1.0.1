@@ -1,0 +1,16 @@
+NAME
+    cut - extract a delimited field
+
+SYNOPSIS
+    cut [-d CHAR] -f FIELD [FILE|-]
+
+DESCRIPTION
+    Selects one positive 1-based field per line. Default delimiter is tab.
+    -d selects a single-byte delimiter. Missing fields produce empty lines.
+    Reads stdin if FILE is omitted or -. Lines are limited to 64 KiB.
+
+EXAMPLES
+    echo a:b:c | cut -d : -f 2
+
+SEE ALSO
+    grep(1), wc(1)
